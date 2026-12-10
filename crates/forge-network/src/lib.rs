@@ -14,8 +14,6 @@ pub fn build_client() -> Result<reqwest::Client> {
         .pool_idle_timeout(Duration::from_secs(30))
         .pool_max_idle_per_host(4)
         .redirect(reqwest::redirect::Policy::limited(5))
-        .brotli(true)
-        .gzip(true)
         .build()?;
     Ok(client)
 }
