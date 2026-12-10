@@ -191,7 +191,7 @@ export component AppWindow inherits Window {
                 }
                 Flickable {
                     vertical-stretch: 1;
-                    viewport-height: root.rails.length * 360px + 40px;
+                    content-height: root.rails.length * 360px + 40px;
                     VerticalLayout {
                         spacing: 18px;
                         for rail in root.rails : VerticalLayout {
@@ -199,7 +199,7 @@ export component AppWindow inherits Window {
                             Text { text: rail.title; color: #f3f5f7; font-size: 22px; font-weight: 600; }
                             Flickable {
                                 height: 340px;
-                                viewport-width: rail.items.length * 200px;
+                                content-width: rail.items.length * 200px;
                                 HorizontalLayout {
                                     spacing: 16px;
                                     for item in rail.items : PosterCard {
@@ -228,13 +228,13 @@ export component AppWindow inherits Window {
                             font-size: 18px;
                             color: #f3f5f7;
                             vertical-alignment: center;
-                            edited(text) => { root.search-changed(text); }
+                            edited => { root.search-changed(self.text); }
                         }
                     }
                 }
                 Flickable {
                     vertical-stretch: 1;
-                    viewport-height: (root.search-results.length / 5 + 1) * 340px;
+                    content-height: (root.search-results.length / 5 + 1) * 340px;
                     VerticalLayout {
                         spacing: 16px;
                         HorizontalLayout {
@@ -259,7 +259,7 @@ export component AppWindow inherits Window {
                 HorizontalLayout { spacing: 12px; ActionButton { label: "Install Addon"; primary: true; activate => { root.install-addon(root.addon-url-input); } } }
                 Flickable {
                     vertical-stretch: 1;
-                    viewport-height: root.addon-names.length * 72px + 20px;
+                    content-height: root.addon-names.length * 72px + 20px;
                     VerticalLayout {
                         spacing: 10px;
                         for name[idx] in root.addon-names : Rectangle {
@@ -293,7 +293,7 @@ export component AppWindow inherits Window {
                         }
                         Text { text: "Available streams"; color: #f3f5f7; font-size: 20px; font-weight: 600; }
                         Flickable {
-                            vertical-stretch: 1; viewport-height: root.streams.length * 64px + 10px;
+                            vertical-stretch: 1; content-height: root.streams.length * 64px + 10px;
                             VerticalLayout {
                                 spacing: 8px;
                                 for s in root.streams : Rectangle {
