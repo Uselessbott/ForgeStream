@@ -63,12 +63,14 @@ jobs:
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
           export ANDROID_PLATFORM="android-35"
           export ANDROID_API_LEVEL="35"
+          export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           echo "ANDROID_HOME=$ANDROID_HOME"
           echo "ANDROID_PLATFORM=$ANDROID_PLATFORM"
+          echo "ANDROID_JAR=$ANDROID_JAR"
           ls "$ANDROID_SDK_ROOT/platforms" || true
           ls "$ANDROID_SDK_ROOT/platforms/android-35" || true
-          test -f "$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
+          test -f "$ANDROID_JAR"
           mkdir -p android/app/src/main/jniLibs
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o android/app/src/main/jniLibs build -p forge-platform --release
           find android/app/src/main/jniLibs -maxdepth 2 -type f -print
@@ -136,12 +138,14 @@ jobs:
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
           export ANDROID_PLATFORM="android-35"
           export ANDROID_API_LEVEL="35"
+          export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           echo "ANDROID_HOME=$ANDROID_HOME"
           echo "ANDROID_PLATFORM=$ANDROID_PLATFORM"
+          echo "ANDROID_JAR=$ANDROID_JAR"
           ls "$ANDROID_SDK_ROOT/platforms" || true
           ls "$ANDROID_SDK_ROOT/platforms/android-35" || true
-          test -f "$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
+          test -f "$ANDROID_JAR"
           mkdir -p android/app/src/main/jniLibs
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o android/app/src/main/jniLibs build -p forge-platform --release
           find android/app/src/main/jniLibs -maxdepth 2 -type f -print
