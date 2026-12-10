@@ -26,10 +26,10 @@ forge-addon = { path = "../forge-addon" }
 forge-settings = { path = "../forge-settings" }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
-slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "backend-winit", "renderer-software"] }
+slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "backend-winit", "renderer-femtovg"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
-slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "backend-android-activity-06", "renderer-software"] }
+slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "backend-android-activity-06", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "=1.19.1"
