@@ -1,0 +1,341 @@
+import { Theme } from "themes/theme.slint";
+
+export struct CardData {
+    id: string,
+    item-type: string,
+    title: string,
+    subtitle: string,
+    image: string,
+    badge: string,
+}
+
+export struct RailData {
+    title: string,
+    items: [CardData],
+}
+
+export struct DetailData {
+    id: string,
+    item-type: string,
+    title: string,
+    overview: string,
+    year: string,
+    rating: string,
+    runtime: string,
+    background: string,
+    poster: string,
+    genres: string,
+}
+
+export struct StreamData {
+    title: string,
+    url: string,
+    addon-name: string,
+    quality: string,
+}
+
+component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    callback activate();
+    height: 44px;
+    border-radius: 10px;
+    background: selected ? #1d2a2a : (fs.has-focus ? #1a2129 : transparent);
+    border-width: fs.has-focus ? 2px : 0px;
+    border-color: #9af7d8;
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == "\n" || event.text == " ") { root.activate(); return accept; }
+            return reject;
+        }
+    }
+    TouchArea { clicked => { fs.focus(); root.activate(); } }
+    HorizontalLayout {
+        padding-left: 16px;
+        Text { text: label; color: selected ? #7cf2c8 : #f3f5f7; font-size: 16px; vertical-alignment: center; }
+    }
+}
+
+component PosterCard inherits Rectangle {
+    in property <CardData> card;
+    callback activate();
+    width: 180px;
+    height: 312px;
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == "\n" || event.text == " ") { root.activate(); return accept; }
+            return reject;
+        }
+    }
+    VerticalLayout {
+        spacing: 8px;
+        Rectangle {
+            width: 180px;
+            height: 270px;
+            border-radius: 14px;
+            background: #1b2129;
+            border-width: fs.has-focus ? 3px : 1px;
+            border-color: fs.has-focus ? #9af7d8 : #2a313a;
+            clip: true;
+            Rectangle { width: 100%; height: 100%; background: @linear-gradient(180deg, #2a3340 0%, #14181d 100%); }
+            Text { text: card.badge; color: #7cf2c8; font-size: 12px; x: 10px; y: parent.height - 28px; }
+        }
+        Text { text: card.title; color: #f3f5f7; font-size: 14px; overflow: elide; }
+        Text { text: card.subtitle; color: #a8b0ba; font-size: 12px; overflow: elide; }
+    }
+    TouchArea { clicked => { fs.focus(); root.activate(); } }
+}
+
+component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    callback activate();
+    width: 170px;
+    height: 48px;
+    border-radius: 10px;
+    background: primary ? #7cf2c8 : (fs.has-focus ? #24303b : #1b2129);
+    border-width: fs.has-focus ? 2px : 0px;
+    border-color: #9af7d8;
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == "\n" || event.text == " ") { root.activate(); return accept; }
+            return reject;
+        }
+    }
+    TouchArea { clicked => { fs.focus(); root.activate(); } }
+    Text { text: label; color: primary ? #062018 : #f3f5f7; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+}
+
+export component AppWindow inherits Window {
+    title: "ForgeStream";
+    background: #0b0d10;
+    preferred-width: 1280px;
+    preferred-height: 720px;
+    default-font-size: 16px;
+    forward-focus: root-scope;
+    root-scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) { root.back-pressed(); return accept; }
+            return reject;
+        }
+    }
+
+    in-out property <int> active-screen: 0;
+    in-out property <string> status-text: "Ready";
+    in-out property <string> search-query: "";
+    in-out property <[RailData]> rails: [];
+    in-out property <[CardData]> search-results: [];
+    in-out property <DetailData> detail;
+    in-out property <[StreamData]> streams: [];
+    in-out property <[string]> addon-names: [];
+    in-out property <[string]> addon-urls: [];
+    in-out property <string> addon-url-input: "";
+    in-out property <string> hero-title: "ForgeStream";
+    in-out property <string> hero-subtitle: "Install an addon to start discovering movies, series, anime, and more.";
+
+    callback nav-changed(int);
+    callback search-changed(string);
+    callback card-activated(string, string);
+    callback play-activated(string, string);
+    callback install-addon(string);
+    callback remove-addon(string);
+    callback back-pressed();
+
+    HorizontalLayout {
+        Rectangle {
+            width: 260px;
+            background: #10141a;
+            VerticalLayout {
+                padding: 24px;
+                spacing: 10px;
+                Text { text: "FORGESTREAM"; color: #7cf2c8; font-size: 24px; font-weight: 700; }
+                Text { text: "Forge Media"; color: #a8b0ba; font-size: 12px; }
+                Rectangle { height: 16px; }
+                NavItem { label: "Home"; selected: root.active-screen == 0; activate => { root.active-screen = 0; root.nav-changed(0); } }
+                NavItem { label: "Discover"; selected: root.active-screen == 1; activate => { root.active-screen = 1; root.nav-changed(1); } }
+                NavItem { label: "Movies"; selected: root.active-screen == 2; activate => { root.active-screen = 2; root.nav-changed(2); } }
+                NavItem { label: "Series"; selected: root.active-screen == 3; activate => { root.active-screen = 3; root.nav-changed(3); } }
+                NavItem { label: "Anime"; selected: root.active-screen == 4; activate => { root.active-screen = 4; root.nav-changed(4); } }
+                NavItem { label: "Live TV"; selected: root.active-screen == 5; activate => { root.active-screen = 5; root.nav-changed(5); } }
+                NavItem { label: "Library"; selected: root.active-screen == 6; activate => { root.active-screen = 6; root.nav-changed(6); } }
+                NavItem { label: "Search"; selected: root.active-screen == 7; activate => { root.active-screen = 7; root.nav-changed(7); } }
+                NavItem { label: "Addons"; selected: root.active-screen == 8; activate => { root.active-screen = 8; root.nav-changed(8); } }
+                NavItem { label: "Downloads"; selected: root.active-screen == 9; activate => { root.active-screen = 9; root.nav-changed(9); } }
+                NavItem { label: "Settings"; selected: root.active-screen == 10; activate => { root.active-screen = 10; root.nav-changed(10); } }
+                Rectangle { vertical-stretch: 1; }
+                Text { text: root.status-text; color: #a8b0ba; font-size: 12px; wrap: word-wrap; }
+            }
+        }
+
+        Rectangle {
+            background: #0b0d10;
+            horizontal-stretch: 1;
+
+            if (root.active-screen == 0 || root.active-screen == 1 || root.active-screen == 2 || root.active-screen == 3 || root.active-screen == 4 || root.active-screen == 6) : VerticalLayout {
+                padding: 24px;
+                spacing: 18px;
+                Rectangle {
+                    height: 220px; border-radius: 18px; background: #14181d;
+                    VerticalLayout {
+                        padding: 28px; spacing: 10px; alignment: end;
+                        Text { text: root.hero-title; color: #f3f5f7; font-size: 34px; font-weight: 700; }
+                        Text { text: root.hero-subtitle; color: #a8b0ba; font-size: 16px; wrap: word-wrap; width: 70%; }
+                        HorizontalLayout { spacing: 12px;
+                            ActionButton { label: "Open Addons"; primary: true; activate => { root.active-screen = 8; root.nav-changed(8); } }
+                            ActionButton { label: "Search"; primary: false; activate => { root.active-screen = 7; root.nav-changed(7); } }
+                        }
+                    }
+                }
+                Flickable {
+                    vertical-stretch: 1;
+                    viewport-height: root.rails.length * 360px + 40px;
+                    VerticalLayout {
+                        spacing: 18px;
+                        for rail in root.rails : VerticalLayout {
+                            spacing: 10px;
+                            Text { text: rail.title; color: #f3f5f7; font-size: 22px; font-weight: 600; }
+                            Flickable {
+                                height: 340px;
+                                viewport-width: rail.items.length * 200px;
+                                HorizontalLayout {
+                                    spacing: 16px;
+                                    for item in rail.items : PosterCard {
+                                        card: item;
+                                        activate => { root.card-activated(item.item-type, item.id); }
+                                    }
+                                }
+                            }
+                        }
+                        if (root.rails.length == 0) : Rectangle {
+                            height: 220px; background: #14181d; border-radius: 14px;
+                            Text { text: "No content yet. Install a Stremio-compatible addon from the Addons screen."; color: #a8b0ba; font-size: 18px; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; width: 70%; }
+                        }
+                    }
+                }
+            }
+
+            if (root.active-screen == 7) : VerticalLayout {
+                padding: 24px; spacing: 16px;
+                Text { text: "Search"; color: #f3f5f7; font-size: 30px; font-weight: 700; }
+                Rectangle {
+                    height: 56px; border-radius: 10px; background: #14181d; border-width: 1px; border-color: #2a313a;
+                    HorizontalLayout { padding-left: 16px; padding-right: 16px;
+                        TextInput {
+                            text <=> root.search-query;
+                            font-size: 18px;
+                            color: #f3f5f7;
+                            vertical-alignment: center;
+                            edited(text) => { root.search-changed(text); }
+                        }
+                    }
+                }
+                Flickable {
+                    vertical-stretch: 1;
+                    viewport-height: (root.search-results.length / 5 + 1) * 340px;
+                    VerticalLayout {
+                        spacing: 16px;
+                        HorizontalLayout {
+                            spacing: 16px;
+                            for item in root.search-results : PosterCard { card: item; activate => { root.card-activated(item.item-type, item.id); } }
+                        }
+                        if (root.search-results.length == 0) : Text { text: "Type to search across installed addons."; color: #a8b0ba; font-size: 16px; }
+                    }
+                }
+            }
+
+            if (root.active-screen == 8) : VerticalLayout {
+                padding: 24px; spacing: 16px;
+                Text { text: "Addons"; color: #f3f5f7; font-size: 30px; font-weight: 700; }
+                Text { text: "Install a Stremio-compatible addon by manifest URL."; color: #a8b0ba; font-size: 14px; }
+                Rectangle {
+                    height: 56px; border-radius: 10px; background: #14181d; border-width: 1px; border-color: #2a313a;
+                    HorizontalLayout { padding-left: 16px; padding-right: 16px;
+                        TextInput { text <=> root.addon-url-input; color: #f3f5f7; font-size: 16px; vertical-alignment: center; }
+                    }
+                }
+                HorizontalLayout { spacing: 12px; ActionButton { label: "Install Addon"; primary: true; activate => { root.install-addon(root.addon-url-input); } } }
+                Flickable {
+                    vertical-stretch: 1;
+                    viewport-height: root.addon-names.length * 72px + 20px;
+                    VerticalLayout {
+                        spacing: 10px;
+                        for name[idx] in root.addon-names : Rectangle {
+                            height: 62px; border-radius: 10px; background: #14181d;
+                            HorizontalLayout {
+                                padding-left: 16px; padding-right: 16px; spacing: 12px;
+                                Text { text: name; color: #f3f5f7; font-size: 16px; vertical-alignment: center; horizontal-stretch: 1; }
+                                Text { text: root.addon-urls[idx]; color: #a8b0ba; font-size: 12px; vertical-alignment: center; horizontal-stretch: 2; overflow: elide; }
+                                ActionButton { label: "Remove"; primary: false; width: 120px; activate => { root.remove-addon(root.addon-urls[idx]); } }
+                            }
+                        }
+                        if (root.addon-names.length == 0) : Text { text: "No addons installed."; color: #a8b0ba; font-size: 16px; }
+                    }
+                }
+            }
+
+            if (root.active-screen == 11) : VerticalLayout {
+                padding: 24px; spacing: 16px;
+                HorizontalLayout {
+                    spacing: 24px;
+                    Rectangle { width: 280px; height: 420px; border-radius: 16px; background: #1b2129; }
+                    VerticalLayout {
+                        spacing: 10px; horizontal-stretch: 1;
+                        Text { text: root.detail.title; color: #f3f5f7; font-size: 36px; font-weight: 700; wrap: word-wrap; }
+                        Text { text: root.detail.year + "  •  " + root.detail.rating + "  •  " + root.detail.runtime; color: #7cf2c8; font-size: 15px; }
+                        Text { text: root.detail.genres; color: #a8b0ba; font-size: 14px; wrap: word-wrap; }
+                        Text { text: root.detail.overview; color: #f3f5f7; font-size: 16px; wrap: word-wrap; }
+                        HorizontalLayout { spacing: 12px;
+                            ActionButton { label: "Play"; primary: true; activate => { root.play-activated(root.detail.item-type, root.detail.id); } }
+                            ActionButton { label: "Back"; primary: false; activate => { root.back-pressed(); } }
+                        }
+                        Text { text: "Available streams"; color: #f3f5f7; font-size: 20px; font-weight: 600; }
+                        Flickable {
+                            vertical-stretch: 1; viewport-height: root.streams.length * 64px + 10px;
+                            VerticalLayout {
+                                spacing: 8px;
+                                for s in root.streams : Rectangle {
+                                    height: 56px; border-radius: 10px; background: #14181d;
+                                    HorizontalLayout { padding-left: 14px; padding-right: 14px; spacing: 10px;
+                                        Text { text: s.quality; color: #7cf2c8; font-size: 14px; vertical-alignment: center; width: 70px; }
+                                        Text { text: s.title; color: #f3f5f7; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                                        Text { text: s.addon-name; color: #a8b0ba; font-size: 12px; vertical-alignment: center; width: 160px; overflow: elide; }
+                                    }
+                                }
+                                if (root.streams.length == 0) : Text { text: "No streams loaded yet. Select Play to fetch streams."; color: #a8b0ba; }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (root.active-screen == 10) : VerticalLayout {
+                padding: 24px; spacing: 14px;
+                Text { text: "Settings"; color: #f3f5f7; font-size: 30px; font-weight: 700; }
+                Rectangle { background: #14181d; border-radius: 12px; height: 120px;
+                    VerticalLayout { padding: 16px; spacing: 8px;
+                        Text { text: "Privacy-first"; color: #f3f5f7; font-size: 18px; }
+                        Text { text: "No ads. No analytics. No tracking. No account required."; color: #a8b0ba; font-size: 14px; wrap: word-wrap; }
+                    }
+                }
+                Rectangle { background: #14181d; border-radius: 12px; height: 120px;
+                    VerticalLayout { padding: 16px; spacing: 8px;
+                        Text { text: "Playback"; color: #f3f5f7; font-size: 18px; }
+                        Text { text: "Real addon-resolved streams. Android playback uses Media3 bridge; desktop dev can use external mpv."; color: #a8b0ba; font-size: 14px; wrap: word-wrap; }
+                    }
+                }
+                Text { text: "GitHub Actions builds the APK. Local builds are intentionally not required."; color: #a8b0ba; font-size: 13px; }
+            }
+
+            if (root.active-screen == 5 || root.active-screen == 9) : VerticalLayout {
+                padding: 24px;
+                Text { text: root.active-screen == 5 ? "Live TV" : "Downloads"; color: #f3f5f7; font-size: 30px; font-weight: 700; }
+                Rectangle { vertical-stretch: 1; background: #14181d; border-radius: 12px;
+                    Text { text: root.active-screen == 5 ? "Live TV appears when installed addons provide TV catalogs/streams." : "Downloads are planned; streaming is the primary supported path."; color: #a8b0ba; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; width: 70%; }
+                }
+            }
+        }
+    }
+}

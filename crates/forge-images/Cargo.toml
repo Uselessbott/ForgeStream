@@ -1,0 +1,18 @@
+[package]
+name = "forge-images"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+url.workspace = true
+bytes.workspace = true
+sha2.workspace = true
+hex.workspace = true
+image.workspace = true
+reqwest.workspace = true
+directories.workspace = true

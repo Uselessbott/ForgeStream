@@ -1,0 +1,24 @@
+[package]
+name = "forge-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+url.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+parking_lot.workspace = true
+forge-addon = { path = "../forge-addon" }
+forge-metadata = { path = "../forge-metadata" }
+forge-network = { path = "../forge-network" }
+forge-storage = { path = "../forge-storage" }
+forge-settings = { path = "../forge-settings" }
+forge-player = { path = "../forge-player" }
+forge-images = { path = "../forge-images" }
